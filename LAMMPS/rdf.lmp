@@ -1,0 +1,36 @@
+# Inlcude this file when you want to calculate RDF
+# e.g. include rdf.lmp
+
+# define the values of the variables
+
+# ==============================================================
+# Angular RDF
+# ==============================================================
+variable nanglebins equal 10  # number of angle bins
+# maximum radius
+variable max_r    equal 3.0  # maximum radius for rdf
+# number of radial bins
+variable nrbins    equal 100 # number of r bins
+
+# parameters for fix ave/time
+variable Nevery  equal 1
+variable Nrepeat  equal 1
+variable Nfreq  equal 1
+# ==============================================================
+
+neighbor       2.0 bin
+neigh_modify   every 4 delay 0 check yes
+
+# =====================================================================================
+#  RDF 
+# ====================================================================================
+
+variable comm_cutoff equal  ${max_r}+2  # suppose neighbor skin <= 2.0
+comm_modify cutoff ${comm_cutoff}   # ghost atom commucation radius  should be larger than (max_r + neighbour skin)
+
+compute RDF all rdf ${nrbins} * * 1 1 1 2 2 1 2 2  cutoff ${max_r}
+
+fix RDF all ave/time ${Nevery} ${Nrepeat} ${Nfreq} c_RDF[*] file rdf_all.dat mode vector
+#fix RDF all ave/time ${Nevery} ${Nrepeat} ${Nfreq} c_RDF[1] c_RDF[2] c_RDF[4] c_RDF[6] file rdf_all.dat mode vector
+
+run 0

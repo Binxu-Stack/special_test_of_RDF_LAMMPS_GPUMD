@@ -1,0 +1,11 @@
+potential ./lj.pot
+# velocity 0
+
+ensemble nve
+#dump_exyz 1 1
+#dump_thermo 1
+#time_step 1
+fix 0
+compute_rdf 3.0 100 1 atom 0 0 atom 0 1 atom 1 0 atom 1 1
+#compute_angular_rdf 3.0 100 100 1 atom 0 0 atom 0 1 atom 1 0 atom 1 1
+run 1

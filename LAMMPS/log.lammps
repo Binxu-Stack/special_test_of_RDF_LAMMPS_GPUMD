@@ -1,0 +1,129 @@
+LAMMPS (10 Sep 2025)
+OMP_NUM_THREADS environment is not set. Defaulting to 1 thread.
+  using 1 OpenMP thread(s) per MPI task
+units metal
+dimension 3
+boundary p p p
+atom_style atomic
+
+#read_data init.data
+region box block 0 10 0 10 0 10 units box
+create_box 2 box
+Created orthogonal box = (0 0 0) to (10 10 10)
+  1 by 1 by 1 MPI processor grid
+#
+create_atoms 1 single 1 1 5
+Created 1 atoms
+  using lattice units in orthogonal box = (0 0 0) to (10 10 10)
+  create_atoms CPU = 0.000 seconds
+create_atoms 2 single 2 1 5
+Created 1 atoms
+  using lattice units in orthogonal box = (0 0 0) to (10 10 10)
+  create_atoms CPU = 0.000 seconds
+#create_atoms 2 single 4 1 5
+#create_atoms 2 single 4 2 5
+#create_atoms 2 single 4 3 5
+
+mass * 1
+
+pair_style zero 3.0
+pair_coeff * *
+
+include rdf.lmp
+# Inlcude this file when you want to calculate RDF
+# e.g. include rdf.lmp
+
+# define the values of the variables
+
+# ==============================================================
+# Angular RDF
+# ==============================================================
+variable nanglebins equal 10  # number of angle bins
+# maximum radius
+variable max_r    equal 3.0  # maximum radius for rdf
+# number of radial bins
+variable nrbins    equal 100 # number of r bins
+
+# parameters for fix ave/time
+variable Nevery  equal 1
+variable Nrepeat  equal 1
+variable Nfreq  equal 1
+# ==============================================================
+
+neighbor       2.0 bin
+neigh_modify   every 4 delay 0 check yes
+
+# =====================================================================================
+#  RDF
+# ====================================================================================
+
+variable comm_cutoff equal  ${max_r}+2  # suppose neighbor skin <= 2.0
+variable comm_cutoff equal  3+2  
+comm_modify cutoff ${comm_cutoff}   # ghost atom commucation radius  should be larger than (max_r + neighbour skin)
+comm_modify cutoff 5   
+
+compute RDF all rdf ${nrbins} * * 1 1 1 2 2 1 2 2  cutoff ${max_r}
+compute RDF all rdf 100 * * 1 1 1 2 2 1 2 2  cutoff ${max_r}
+compute RDF all rdf 100 * * 1 1 1 2 2 1 2 2  cutoff 3
+
+fix RDF all ave/time ${Nevery} ${Nrepeat} ${Nfreq} c_RDF[*] file rdf_all.dat mode vector
+fix RDF all ave/time 1 ${Nrepeat} ${Nfreq} c_RDF[*] file rdf_all.dat mode vector
+fix RDF all ave/time 1 1 ${Nfreq} c_RDF[*] file rdf_all.dat mode vector
+fix RDF all ave/time 1 1 1 c_RDF[*] file rdf_all.dat mode vector
+#fix RDF all ave/time ${Nevery} ${Nrepeat} ${Nfreq} c_RDF[1] c_RDF[2] c_RDF[4] c_RDF[6] file rdf_all.dat mode vector
+
+run 0
+WARNING: No fixes with time integration, atoms won't move
+For more information see https://docs.lammps.org/err0028 (src/verlet.cpp:60)
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+Neighbor list info ...
+  update: every = 4 steps, delay = 0 steps, check = yes
+  max neighbors/atom: 2000, page size: 100000
+  master list distance cutoff = 5
+  ghost atom cutoff = 5
+  binsize = 2.5, bins = 4 4 4
+  2 neighbor lists, perpetual/occasional/extra = 1 1 0
+  (1) pair zero, perpetual
+      attributes: half, newton on
+      pair build: half/bin/atomonly/newton
+      stencil: half/bin/3d
+      bin: standard
+  (2) compute rdf, occasional, copy from (1)
+      attributes: half, newton on
+      pair build: copy
+      stencil: none
+      bin: none
+Per MPI rank memory allocation (min/avg/max) = 3.444 | 3.444 | 3.444 Mbytes
+   Step          Temp          E_pair         E_mol          TotEng         Press     
+         0   0              0              0              0              0            
+Loop time of 3.67e-07 on 1 procs for 0 steps with 2 atoms
+
+0.0% CPU use with 1 MPI tasks x 1 OpenMP threads
+
+MPI task timing breakdown:
+Section |  min time  |  avg time  |  max time  |%varavg| %total
+---------------------------------------------------------------
+Pair    | 0          | 0          | 0          |   0.0 |  0.00
+Neigh   | 0          | 0          | 0          |   0.0 |  0.00
+Comm    | 0          | 0          | 0          |   0.0 |  0.00
+Output  | 0          | 0          | 0          |   0.0 |  0.00
+Modify  | 0          | 0          | 0          |   0.0 |  0.00
+Other   |            | 3.67e-07   |            |       |100.00
+
+Nlocal:              2 ave           2 max           2 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Nghost:             22 ave          22 max          22 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+Neighs:              1 ave           1 max           1 min
+Histogram: 1 0 0 0 0 0 0 0 0 0
+
+Total # of neighbors = 1
+Ave neighs/atom = 0.5
+Neighbor list builds = 0
+Dangerous builds = 0
+
+write_data final.data
+System init for write_data ...
+Generated 0 of 1 mixed pair_coeff terms from geometric mixing rule
+WARNING: Not all mixed pair coeffs generated from mixing. Use write_data with 'pair ij' option to store all pair coeffs. (src/write_data.cpp:364)
+Total wall time: 0:00:00

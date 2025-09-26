@@ -1,0 +1,4 @@
+2
+pbc="T T T" Lattice="10 0 0 0 10 0 0 0 10" Properties=species:S:1:pos:R:3:group:I:1
+Na 1 1 5 0
+Cl 1 2 5 0
