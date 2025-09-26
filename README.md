@@ -11,4 +11,4 @@ The intrinsic reason should be the defintion of RDF. RDF is defined to be the nu
 at certain radius over the average number density. When you calculate the average number 
 density, one may include or exclude the center atoms.
 
-I consider exluding the center atoms is better.
+
